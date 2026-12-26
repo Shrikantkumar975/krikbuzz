@@ -1,0 +1,14 @@
+{
+  "name": "server",
+  "type": "module",
+  "scripts": {
+    "dev": "node --watch src/index.js",
+    "start": "node src/index.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "express": "^4.21.0",
+    "mongodb": "^8.0.0",
+    "ws": "^8.18.0"
+  }
+}
