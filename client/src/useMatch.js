@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 
 export function useMatch(matchId) {
   const [feed, setFeed] = useState([]);
+  const [chat, setChat] = useState([]);
+  const [commentary, setCommentary] = useState({});
   const [status, setStatus] = useState('connecting');
 
   useEffect(() => {
@@ -23,10 +25,18 @@ export function useMatch(matchId) {
       ws.onopen = () => { tries = 0; setStatus('live'); };
       ws.onmessage = (e) => {
         const m = JSON.parse(e.data);
+        if (m.type === 'chat') {
+          setChat((c) => [...c, m].slice(-50));
+          return;
+        }
+        if (m.type === 'commentary') {
+          setCommentary((prev) => ({ ...prev, [m.seq]: m.text }));
+          return;
+        }
         if (m.type !== 'ball' || m.seq <= last) return;
         if (m.seq !== last + 1) return ws.close(); // gap: reconnect from last
         last = m.seq;
-        setFeed((f) => [m, ...f].slice(0, 60));
+        setFeed((f) => [m, ...f].slice(0, 300));
       };
       ws.onclose = () => { if (!stopped) retry(); };
     }
@@ -34,5 +44,5 @@ export function useMatch(matchId) {
     return () => { stopped = true; clearTimeout(timer); ws?.close(); };
   }, [matchId]);
 
-  return { feed, status };
+  return { feed, chat, commentary, status };
 }
