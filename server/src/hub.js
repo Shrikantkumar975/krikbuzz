@@ -27,6 +27,10 @@ export function attachHub(server) {
   });
 }
 
+export function hasWatchers(matchId) {
+  return room(matchId).size > 0;
+}
+
 export function broadcast(matchId, ball) {
   const data = JSON.stringify(ball);
   for (const ws of room(matchId)) {
