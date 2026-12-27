@@ -35,7 +35,6 @@ test('50 clients receive live broadcast within 1s and reconnect replays missed b
     await client.close();
   });
 
-  // 1. Live fan-out to 50 clients
   const liveBall = { type: 'ball', matchId: 'demo', seq: baseSeq + 1, runs: 4 };
   const start = Date.now();
   broadcast('demo', liveBall);
@@ -59,7 +58,6 @@ test('50 clients receive live broadcast within 1s and reconnect replays missed b
   );
   assert.ok(Date.now() - start < 1000, 'Fan-out took >= 1s');
 
-  // 2. Reconnect replay: disconnect client 0, insert 3 missed balls, reconnect
   clients[0].ws.close();
   const missed = [
     { type: 'ball', matchId: 'demo', seq: baseSeq + 2, runs: 1 },

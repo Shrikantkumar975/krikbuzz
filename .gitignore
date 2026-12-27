@@ -1,6 +1,5 @@
 # Dependencies
 node_modules/
-**/node_modules/
 
 # Build output
 dist/
@@ -27,7 +26,6 @@ pnpm-debug.log*
 
 # Test and debugging output
 .nyc_output/
-coverage/
 *.lcov
 
 # Editors and operating systems
