@@ -5,6 +5,7 @@ import './style.css';
 
 const AUTH_KEY = 'krikbuzz_auth';
 const THEME_KEY = 'krikbuzz_theme';
+const API_BASE = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '');
 const mark = (b) => (b.wicket ? 'W' : b.extra === 'wide' ? 'Wd' : b.extra === 'noball' ? 'Nb' : b.runs);
 const overs = (n) => `${Math.floor(n / 6)}.${n % 6}`;
 
@@ -21,7 +22,7 @@ function AuthPage({ onAuth, dark, onToggleTheme }) {
     setError('');
     setLoading(true);
     try {
-      const url = mode === 'login' ? '/api/auth/login' : '/api/auth/signup';
+      const url = mode === 'login' ? `${API_BASE}/api/auth/login` : `${API_BASE}/api/auth/signup`;
       const body = mode === 'login' ? { email, password } : { name, email, password };
       const res = await fetch(url, {
         method: 'POST',
@@ -142,7 +143,7 @@ function MatchView({ auth, onLogout, dark, onToggleTheme }) {
   async function startMatch() {
     setMatchStarting(true);
     try {
-      const res = await fetch('/api/matches/demo/start', {
+      const res = await fetch(`${API_BASE}/api/matches/demo/start`, {
         method: 'POST',
         headers: { authorization: `Bearer ${auth.token}` },
       });
@@ -154,7 +155,7 @@ function MatchView({ auth, onLogout, dark, onToggleTheme }) {
 
   useEffect(() => {
     let active = true;
-    fetch('/api/matches/demo/leaderboard')
+    fetch(`${API_BASE}/api/matches/demo/leaderboard`)
       .then((r) => (r.ok ? r.json() : { leaderboard: [] }))
       .then((d) => { if (active) setLeaderboard(d.leaderboard || []); })
       .catch(() => {});
@@ -167,7 +168,7 @@ function MatchView({ auth, onLogout, dark, onToggleTheme }) {
     const over = s.over + 1;
     setPredMsg('');
     try {
-      const res = await fetch('/api/matches/demo/predictions', {
+      const res = await fetch(`${API_BASE}/api/matches/demo/predictions`, {
         method: 'POST',
         headers: {
           'content-type': 'application/json',
@@ -194,7 +195,7 @@ function MatchView({ auth, onLogout, dark, onToggleTheme }) {
     setChatError('');
     setChatSending(true);
     try {
-      const res = await fetch('/api/matches/demo/chat', {
+      const res = await fetch(`${API_BASE}/api/matches/demo/chat`, {
         method: 'POST',
         headers: {
           'content-type': 'application/json',
@@ -221,7 +222,7 @@ function MatchView({ auth, onLogout, dark, onToggleTheme }) {
     if (!question) return;
     setAskLoading(true);
     try {
-      const res = await fetch('/api/matches/demo/ask', {
+      const res = await fetch(`${API_BASE}/api/matches/demo/ask`, {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ question }),

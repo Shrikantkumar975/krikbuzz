@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 
+const API_BASE = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '');
+
 export function useMatch(matchId) {
   const [feed, setFeed] = useState([]);
   const [chat, setChat] = useState([]);
@@ -15,13 +17,17 @@ export function useMatch(matchId) {
     async function connect() {
       try {
         if (last === null) {
-          const { matches } = await (await fetch('/api/matches')).json();
+          const { matches } = await (await fetch(`${API_BASE}/api/matches`)).json();
           last = Math.max(0, matches.find((m) => m.id === matchId).lastSeq - 30);
         }
       } catch { if (!stopped) retry(); return; }
       if (stopped) return;
-      const scheme = location.protocol === 'https:' ? 'wss' : 'ws';
-      ws = new WebSocket(`${scheme}://${location.host}/ws?matchId=${matchId}&since=${last}`);
+      const wsBase = import.meta.env.VITE_WS_URL
+        ? import.meta.env.VITE_WS_URL.replace(/\/$/, '')
+        : API_BASE
+        ? API_BASE.replace(/^http/, 'ws')
+        : `${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}`;
+      ws = new WebSocket(`${wsBase}/ws?matchId=${matchId}&since=${last}`);
       ws.onopen = () => { tries = 0; setStatus('live'); };
       ws.onmessage = (e) => {
         const m = JSON.parse(e.data);
